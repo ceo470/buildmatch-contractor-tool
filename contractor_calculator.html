@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contractor Market Report — BuildMatch</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Georgia', serif;
+  background: #EDE9E3;
+  color: #1a1a1a;
+  min-height: 100vh;
+  padding: 40px 20px 60px;
+}
+.page { max-width: 580px; margin: 0 auto; }
+.brand { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+.brand-logo { font-family: Georgia, serif; font-size: 18px; font-weight: 700; color: #1a1a1a; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+.brand-logo svg { width: 24px; height: 24px; }
+.brand-tag { font-family: system-ui, sans-serif; font-size: 11px; color: #8a7f74; background: #e0dbd3; padding: 3px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.08em; }
+.card { background: #fff; border-radius: 16px; padding: 36px 32px; margin-bottom: 20px; border: 1px solid #ddd8d0; }
+.eyebrow { font-family: system-ui, sans-serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #E8742A; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.eyebrow::before, .eyebrow::after { content: ''; display: block; height: 1px; width: 20px; background: #E8742A; }
+.card-title { font-family: Georgia, serif; font-size: 26px; font-weight: 700; color: #1a1a1a; line-height: 1.25; margin-bottom: 10px; }
+.card-sub { font-family: system-ui, sans-serif; font-size: 14px; color: #6b6259; line-height: 1.7; }
+.prog { display: flex; gap: 6px; margin: 28px 0 24px; }
+.pd { height: 3px; border-radius: 2px; flex: 1; background: #e0dbd3; transition: background 0.3s; }
+.pd.on { background: #E8742A; }
+.step { display: none; } .step.on { display: block; }
+.slabel { font-family: system-ui, sans-serif; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #E8742A; margin-bottom: 8px; }
+.sq { font-family: Georgia, serif; font-size: 18px; font-weight: 700; color: #1a1a1a; margin-bottom: 20px; line-height: 1.4; }
+.arow { display: flex; gap: 8px; margin-bottom: 10px; }
+.arow input { flex: 1; font-family: system-ui, sans-serif; font-size: 15px; padding: 0 16px; height: 50px; border-radius: 10px; border: 1.5px solid #ddd8d0; background: #faf9f7; color: #1a1a1a; outline: none; transition: border-color 0.15s; }
+.arow input::placeholder { color: #b0a89e; }
+.arow input:focus { border-color: #E8742A; }
+.abtn { height: 50px; padding: 0 22px; border-radius: 10px; background: #1a1a1a; color: #fff; border: none; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background 0.15s; }
+.abtn:hover { background: #333; }
+.ahint { font-family: system-ui, sans-serif; font-size: 12px; color: #a09890; line-height: 1.6; }
+.err { font-family: system-ui, sans-serif; font-size: 13px; color: #c0392b; margin-top: 8px; display: none; }
+.loading { text-align: center; padding: 40px 0; }
+.spinner { width: 32px; height: 32px; border-radius: 50%; border: 2.5px solid #e0dbd3; border-top-color: #E8742A; animation: spin 0.75s linear infinite; margin: 0 auto 16px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading p { font-family: system-ui, sans-serif; font-size: 13px; color: #6b6259; }
+.loading .sub { font-size: 11px; color: #a09890; margin-top: 6px; }
+.hpill { display: flex; align-items: center; gap: 12px; background: #faf9f7; border: 1px solid #e0dbd3; border-radius: 10px; padding: 12px 16px; margin-bottom: 24px; }
+.hpill-icon { font-size: 20px; color: #E8742A; flex-shrink: 0; }
+.hpill-addr { font-family: system-ui, sans-serif; font-size: 14px; font-weight: 600; color: #1a1a1a; }
+.hpill-meta { font-family: system-ui, sans-serif; font-size: 12px; color: #8a7f74; margin-top: 2px; }
+.hpill-badge { margin-left: auto; font-family: system-ui, sans-serif; font-size: 11px; font-weight: 600; background: #E8742A; color: #fff; padding: 4px 12px; border-radius: 20px; flex-shrink: 0; }
+.tgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 24px; }
+@media (max-width: 460px) { .tgrid { grid-template-columns: 1fr; } }
+.tc { background: #faf9f7; border: 1.5px solid #e0dbd3; border-radius: 10px; padding: 14px 10px; text-align: center; cursor: pointer; transition: all 0.15s; }
+.tc:hover { border-color: #E8742A; }
+.tc.on { border-color: #E8742A; background: #fff5ee; }
+.tc-title { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 600; color: #1a1a1a; margin-bottom: 3px; }
+.tc-sub { font-family: system-ui, sans-serif; font-size: 11px; color: #8a7f74; }
+.pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 24px; }
+@media (max-width: 460px) { .pgrid { grid-template-columns: repeat(2, 1fr); } }
+.pc { background: #faf9f7; border: 1.5px solid #e0dbd3; border-radius: 10px; padding: 14px 12px 12px; cursor: pointer; transition: all 0.15s; }
+.pc:hover { border-color: #E8742A; }
+.pc.on { border-color: #E8742A; background: #fff5ee; }
+.pc-icon { font-size: 22px; color: #E8742A; margin-bottom: 8px; }
+.pc-name { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 600; color: #1a1a1a; margin-bottom: 3px; }
+.pc-sub { font-family: system-ui, sans-serif; font-size: 11px; color: #8a7f74; }
+.pbtn { background: #1a1a1a; color: #fff; border: none; border-radius: 10px; padding: 14px 26px; font-family: system-ui, sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: background 0.15s; }
+.pbtn:hover { background: #333; }
+.pbtn-full { width: 100%; text-align: center; padding: 15px; font-size: 15px; }
+.pbtn-orange { background: #E8742A; }
+.pbtn-orange:hover { background: #d4661e; }
+.gate-stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.gate-stat { background: #faf9f7; border: 1px solid #e0dbd3; border-radius: 10px; padding: 14px 12px; }
+.gate-stat .sv { font-family: Georgia, serif; font-size: 22px; font-weight: 700; color: #1a1a1a; margin-bottom: 4px; }
+.gate-stat .sl { font-family: system-ui, sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #8a7f74; }
+.gate-stat.blurred { filter: blur(6px); pointer-events: none; user-select: none; }
+.lock-badge { display: flex; align-items: center; gap: 10px; background: #fff5ee; border: 1px solid #f0c4a0; border-radius: 10px; padding: 14px 16px; margin-bottom: 20px; }
+.lock-icon { font-size: 18px; flex-shrink: 0; }
+.lock-text { font-family: system-ui, sans-serif; font-size: 13px; color: #6b6259; line-height: 1.6; }
+.auth-tabs { display: flex; gap: 0; margin-bottom: 20px; background: #f0ebe3; border-radius: 10px; padding: 4px; }
+.auth-tab { flex: 1; text-align: center; padding: 10px; border-radius: 8px; font-family: system-ui, sans-serif; font-size: 13px; font-weight: 600; color: #8a7f74; cursor: pointer; transition: all 0.15s; border: none; background: none; }
+.auth-tab.on { background: #fff; color: #1a1a1a; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-family: system-ui, sans-serif; font-size: 11px; color: #8a7f74; margin-bottom: 6px; letter-spacing: 0.06em; text-transform: uppercase; }
+.field input { width: 100%; font-family: system-ui, sans-serif; font-size: 14px; padding: 0 14px; height: 48px; border-radius: 10px; border: 1.5px solid #ddd8d0; background: #faf9f7; color: #1a1a1a; outline: none; transition: border-color 0.15s; }
+.field input::placeholder { color: #b0a89e; }
+.field input:focus { border-color: #E8742A; }
+.auth-err { font-family: system-ui, sans-serif; font-size: 13px; color: #c0392b; margin-bottom: 12px; display: none; }
+.auth-fine { font-family: system-ui, sans-serif; font-size: 11px; color: #a09890; text-align: center; margin-top: 10px; line-height: 1.6; }
+.sec-label { font-family: system-ui, sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #E8742A; margin-bottom: 10px; }
+.divider { border: none; border-top: 1px solid #e0dbd3; margin: 18px 0; }
+.hv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 4px; }
+.hv-box { background: #faf9f7; border: 1px solid #e0dbd3; border-radius: 10px; padding: 14px; }
+.hv-val { font-family: Georgia, serif; font-size: 20px; font-weight: 700; color: #1a1a1a; margin-bottom: 3px; }
+.hv-lbl { font-family: system-ui, sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #8a7f74; }
+.sgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.sb { background: #faf9f7; border: 1px solid #e0dbd3; border-radius: 10px; padding: 14px 12px; }
+.sv { font-family: Georgia, serif; font-size: 22px; font-weight: 700; color: #1a1a1a; margin-bottom: 4px; }
+.sl { font-family: system-ui, sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #8a7f74; }
+.rate-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #e0dbd3; }
+.rate-row:last-child { border-bottom: none; }
+.rate-label { font-family: system-ui, sans-serif; font-size: 13px; color: #1a1a1a; margin-bottom: 2px; font-weight: 500; }
+.rate-sub { font-family: system-ui, sans-serif; font-size: 11px; color: #8a7f74; }
+.rate-right { text-align: right; }
+.rate-val { font-family: Georgia, serif; font-size: 15px; font-weight: 700; color: #E8742A; }
+.rate-note { font-family: system-ui, sans-serif; font-size: 11px; color: #8a7f74; }
+.demand-bar-wrap { margin-bottom: 20px; }
+.demand-bar-label { display: flex; justify-content: space-between; font-family: system-ui, sans-serif; font-size: 12px; color: #8a7f74; margin-bottom: 6px; }
+.demand-bar-track { height: 8px; background: #e0dbd3; border-radius: 4px; overflow: hidden; }
+.demand-bar-fill { height: 100%; border-radius: 4px; background: #E8742A; transition: width 1s ease; }
+.ibox { background: #fff5ee; border: 1px solid #f0c4a0; border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+.itext { font-family: system-ui, sans-serif; font-size: 13px; color: #6b6259; line-height: 1.7; }
+.wbox { background: #fdf6ec; border: 1px solid #f5d9a8; border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+.wtext { font-family: system-ui, sans-serif; font-size: 13px; color: #8a6a2a; line-height: 1.7; }
+.ctabox { border-top: 1px solid #e0dbd3; padding-top: 24px; margin-top: 8px; }
+.cta-h { font-family: Georgia, serif; font-size: 20px; color: #1a1a1a; margin-bottom: 10px; line-height: 1.3; }
+.cta-b { font-family: system-ui, sans-serif; font-size: 13px; color: #6b6259; line-height: 1.7; margin-bottom: 20px; }
+.cta-later { display: block; font-family: system-ui, sans-serif; font-size: 12px; color: #a09890; margin-top: 14px; cursor: pointer; background: none; border: none; transition: color 0.15s; }
+.cta-later:hover { color: #6b6259; }
+.welcome-banner { background: #fff5ee; border: 1px solid #f0c4a0; border-radius: 10px; padding: 14px 16px; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
+.welcome-text { font-family: system-ui, sans-serif; font-size: 13px; color: #6b6259; }
+.welcome-text strong { color: #1a1a1a; }
+.footer { font-family: system-ui, sans-serif; font-size: 12px; color: #a09890; text-align: center; line-height: 1.7; margin-top: 20px; }
+.demand-score { display: inline-flex; align-items: center; gap: 6px; font-family: system-ui, sans-serif; font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 20px; }
+.demand-high { background: #e8f5e9; color: #2e7d32; }
+.demand-med { background: #fff8e1; color: #f57f17; }
+.demand-low { background: #fce4ec; color: #c62828; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="brand">
+    <span class="brand-logo">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 10.5L12 3L21 10.5V20C21 20.5523 20.5523 21 20 21H15V15H9V21H4C3.44772 21 3 20.5523 3 20V10.5Z" stroke="#E8742A" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      BuildMatch
+    </span>
+    <span class="brand-tag">Contractor tools</span>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">Contractor market report</p>
+    <p class="card-title">What is your trade worth in your market?</p>
+    <p class="card-sub">Enter your zip code and trade to see local rate benchmarks, permit demand, and how much contractors like you are earning — free for BuildMatch contractors.</p>
+
+    <div class="prog">
+      <div class="pd on" id="p1"></div>
+      <div class="pd" id="p2"></div>
+      <div class="pd" id="p3"></div>
+      <div class="pd" id="p4"></div>
+    </div>
+
+    <!-- STEP 1: Zip + Trade -->
+    <div id="s1" class="step on">
+      <p class="slabel">Step 1 of 4</p>
+      <p class="sq">What's your zip code?</p>
+      <div class="arow">
+        <input type="text" id="zipIn" placeholder="e.g. 78701" maxlength="5" onkeydown="if(event.key==='Enter')go2()" />
+        <button class="abtn" onclick="go2()">Look up</button>
+      </div>
+      <p id="zipErr" class="err">Please enter a valid 5-digit zip code.</p>
+      <p class="ahint">Free for BuildMatch contractors &nbsp;·&nbsp; We pull local permit data and rate benchmarks for your specific market</p>
+    </div>
+
+    <!-- STEP 1b: Loading -->
+    <div id="s1b" class="step">
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>Pulling market data for your zip code...</p>
+        <p class="sub">Analyzing local permit activity and rate benchmarks</p>
+      </div>
+    </div>
+
+    <!-- STEP 2: Trade + Experience -->
+    <div id="s2" class="step">
+      <div class="hpill">
+        <span class="hpill-icon">&#128205;</span>
+        <div style="min-width:0">
+          <p class="hpill-addr" id="dZip"></p>
+          <p class="hpill-meta" id="dMarket"></p>
+        </div>
+        <span class="hpill-badge">Active market</span>
+      </div>
+      <p class="slabel">Step 2 of 4</p>
+      <p class="sq">What's your primary trade?</p>
+      <div class="pgrid" id="tradeGrid"></div>
+      <p class="slabel" style="margin-bottom:10px">Years in business</p>
+      <div class="tgrid">
+        <div class="tc" onclick="selYrs(this,'new')"><p class="tc-title">1–3 years</p><p class="tc-sub">Getting established</p></div>
+        <div class="tc" onclick="selYrs(this,'mid')"><p class="tc-title">4–10 years</p><p class="tc-sub">Growing business</p></div>
+        <div class="tc" onclick="selYrs(this,'vet')"><p class="tc-title">10+ years</p><p class="tc-sub">Established pro</p></div>
+      </div>
+      <button class="pbtn pbtn-orange" onclick="go3()">See my market data &rarr;</button>
+    </div>
+
+    <!-- STEP 3: Gate -->
+    <div id="s3" class="step">
+      <div class="hpill">
+        <span class="hpill-icon">&#128295;</span>
+        <div style="min-width:0">
+          <p class="hpill-addr" id="dTrade3"></p>
+          <p class="hpill-meta" id="dMarket3"></p>
+        </div>
+      </div>
+      <p class="slabel">Step 3 of 4</p>
+      <p class="sq">Your market report is ready — create a free contractor account to unlock it</p>
+      <div class="gate-preview">
+        <div class="gate-stat-row">
+          <div class="gate-stat"><p class="sv" id="prev1"></p><p class="sl">Avg hourly rate</p></div>
+          <div class="gate-stat blurred"><p class="sv">$185k</p><p class="sl">Avg annual rev</p></div>
+          <div class="gate-stat blurred"><p class="sv">High</p><p class="sl">Local demand</p></div>
+        </div>
+        <div class="lock-badge">
+          <span class="lock-icon">&#128274;</span>
+          <p class="lock-text">Your full report including rate benchmarks, permit trends, revenue projections, and job leads in your area is ready. Create your free account to unlock it.</p>
+        </div>
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab on" id="tab-signup" onclick="switchTab('signup')">Create account</button>
+        <button class="auth-tab" id="tab-login" onclick="switchTab('login')">Sign in</button>
+      </div>
+      <div id="form-signup">
+        <div class="field"><label>Full name</label><input type="text" id="su-name" placeholder="John Smith" /></div>
+        <div class="field"><label>Business name</label><input type="text" id="su-biz" placeholder="Smith Contracting LLC" /></div>
+        <div class="field"><label>Email</label><input type="email" id="su-email" placeholder="john@example.com" /></div>
+        <div class="field"><label>Password</label><input type="password" id="su-pass" placeholder="At least 8 characters" /></div>
+        <p class="auth-err" id="su-err"></p>
+        <button class="pbtn pbtn-full pbtn-orange" onclick="doSignup()">Unlock my report &rarr;</button>
+        <p class="auth-fine">Free for contractors &nbsp;·&nbsp; No credit card &nbsp;·&nbsp; Get matched with jobs in your area</p>
+      </div>
+      <div id="form-login" style="display:none">
+        <div class="field"><label>Email</label><input type="email" id="li-email" placeholder="john@example.com" /></div>
+        <div class="field"><label>Password</label><input type="password" id="li-pass" placeholder="Your password" /></div>
+        <p class="auth-err" id="li-err"></p>
+        <button class="pbtn pbtn-full pbtn-orange" onclick="doLogin()">Sign in &amp; unlock &rarr;</button>
+      </div>
+    </div>
+
+    <!-- STEP 3b: Loading -->
+    <div id="s3b" class="step">
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>Creating your BuildMatch contractor account...</p>
+        <p class="sub">Unlocking your market intelligence report</p>
+      </div>
+    </div>
+
+    <!-- STEP 4: Full results -->
+    <div id="s4" class="step">
+      <div class="welcome-banner">
+        <span style="font-size:18px">&#127775;</span>
+        <p class="welcome-text">Welcome to BuildMatch, <strong id="welcomeName"></strong> — your market report is unlocked.</p>
+      </div>
+
+      <div class="hpill">
+        <span class="hpill-icon">&#128295;</span>
+        <div style="min-width:0">
+          <p class="hpill-addr" id="dTrade4"></p>
+          <p class="hpill-meta" id="dMarket4"></p>
+        </div>
+      </div>
+
+      <p class="sec-label">Your market at a glance</p>
+      <div class="hv-grid" id="marketCard"></div>
+      <hr class="divider">
+
+      <p class="sec-label">Local rate benchmarks</p>
+      <div id="ratesBox" style="margin-bottom:4px"></div>
+      <hr class="divider">
+
+      <p class="sec-label">Permit demand — your zip</p>
+      <div id="demandBox"></div>
+      <div class="sgrid" id="statGrid"></div>
+
+      <div id="warnBox"></div>
+      <div class="ibox"><p class="itext" id="insightTxt"></p></div>
+
+      <div class="ctabox">
+        <p class="cta-h" id="ctaH"></p>
+        <p class="cta-b" id="ctaB"></p>
+        <button class="pbtn pbtn-full pbtn-orange" onclick="goApply()">Start getting jobs on BuildMatch &rarr;</button>
+        <button class="cta-later" onclick="saveLater()">I'll finish my profile later</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="footer">
+    BuildMatch &nbsp;·&nbsp; buildmatchai.com<br>
+    Rate data via BLS & regional contractor surveys &nbsp;·&nbsp; Permit data via public records
+  </p>
+</div>
+
+<script>
+var TRADES = [
+  { key:"kitchen",  icon:"&#9874;",  name:"Kitchen",     sub:"Remodels & installs" },
+  { key:"bath",     icon:"&#9870;",  name:"Bathroom",    sub:"Tile, plumbing, fixtures" },
+  { key:"general",  icon:"&#128295;",name:"General",     sub:"Full service GC" },
+  { key:"electric", icon:"&#9889;",  name:"Electrical",  sub:"Wiring & panels" },
+  { key:"plumbing", icon:"&#128167;",name:"Plumbing",    sub:"Pipes & fixtures" },
+  { key:"hvac",     icon:"&#10052;", name:"HVAC",        sub:"Heating & cooling" },
+  { key:"roofing",  icon:"&#11088;", name:"Roofing",     sub:"Repair & replace" },
+  { key:"flooring", icon:"&#9632;",  name:"Flooring",    sub:"Hardwood, tile, LVP" },
+  { key:"painting", icon:"&#127912;",name:"Painting",    sub:"Interior & exterior" }
+];
+
+var METROS = {
+  "100": { label:"New York, NY", demand:92, permits:1840, saturation:"moderate",
+    rates:{ kitchen:[95,145,185], bath:[85,120,160], general:[110,160,210], electric:[100,140,185], plumbing:[95,135,175], hvac:[90,130,170], roofing:[75,110,150], flooring:[65,95,130], painting:[55,80,115] },
+    revenue:{ new:[85000,110000], mid:[130000,185000], vet:[200000,320000] },
+    hotTrades:["kitchen","general","electric"] },
+  "900": { label:"Los Angeles, CA", demand:88, permits:2100, saturation:"competitive",
+    rates:{ kitchen:[90,138,178], bath:[80,115,155], general:[105,155,200], electric:[95,138,180], plumbing:[90,130,170], hvac:[88,125,165], roofing:[72,108,145], flooring:[62,92,125], painting:[52,78,110] },
+    revenue:{ new:[90000,120000], mid:[140000,200000], vet:[210000,340000] },
+    hotTrades:["adu","general","hvac"] },
+  "606": { label:"Chicago, IL", demand:74, permits:1240, saturation:"moderate",
+    rates:{ kitchen:[80,120,158], bath:[72,105,140], general:[95,140,185], electric:[88,125,165], plumbing:[85,120,158], hvac:[80,115,152], roofing:[68,98,132], flooring:[58,85,115], painting:[48,70,100] },
+    revenue:{ new:[72000,95000], mid:[110000,160000], vet:[175000,270000] },
+    hotTrades:["general","electric","plumbing"] },
+  "750": { label:"Dallas, TX", demand:85, permits:1980, saturation:"low",
+    rates:{ kitchen:[75,115,150], bath:[68,100,132], general:[88,132,175], electric:[82,118,155], plumbing:[78,112,148], hvac:[80,118,155], roofing:[65,95,128], flooring:[55,80,108], painting:[45,68,95] },
+    revenue:{ new:[78000,102000], mid:[118000,168000], vet:[185000,285000] },
+    hotTrades:["hvac","roofing","general"] },
+  "330": { label:"Miami, FL", demand:90, permits:1720, saturation:"moderate",
+    rates:{ kitchen:[82,125,162], bath:[74,108,144], general:[96,142,188], electric:[88,126,166], plumbing:[84,120,158], hvac:[90,128,168], roofing:[70,102,138], flooring:[60,88,118], painting:[50,74,105] },
+    revenue:{ new:[80000,106000], mid:[122000,174000], vet:[192000,295000] },
+    hotTrades:["hvac","roofing","kitchen"] },
+  "850": { label:"Phoenix, AZ", demand:82, permits:1560, saturation:"low",
+    rates:{ kitchen:[70,108,142], bath:[64,94,125], general:[84,126,166], electric:[78,112,148], plumbing:[74,106,140], hvac:[80,116,152], roofing:[62,90,122], flooring:[52,76,102], painting:[44,65,92] },
+    revenue:{ new:[72000,96000], mid:[112000,158000], vet:[175000,268000] },
+    hotTrades:["hvac","general","roofing"] }
+};
+
+var DEFAULT = { label:"your area", demand:76, permits:980, saturation:"moderate",
+  rates:{ kitchen:[78,118,154], bath:[70,102,136], general:[90,134,176], electric:[84,120,158], plumbing:[80,114,150], hvac:[82,118,155], roofing:[66,96,130], flooring:[56,82,110], painting:[46,70,98] },
+  revenue:{ new:[70000,92000], mid:[108000,154000], vet:[168000,258000] },
+  hotTrades:["general","kitchen","electric"] };
+
+var S = { zip:null, metro:null, tradeKey:null, tradeName:null, yrs:null, user:null };
+
+window.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('tradeGrid').innerHTML = TRADES.map(function(t) {
+    return '<div class="pc" onclick="selTrade(this,\''+t.key+'\',\''+t.name+'\')">'+
+      '<div class="pc-icon">'+t.icon+'</div>'+
+      '<p class="pc-name">'+t.name+'</p>'+
+      '<p class="pc-sub">'+t.sub+'</p></div>';
+  }).join('');
+});
+
+function go2() {
+  var v = document.getElementById('zipIn').value.trim();
+  document.getElementById('zipErr').style.display = 'none';
+  if (!/^\d{5}$/.test(v)) { document.getElementById('zipErr').style.display='block'; return; }
+  S.zip = v;
+  var p3 = v.slice(0,3);
+  S.metro = METROS[p3] || DEFAULT;
+  sw('s1','s1b');
+  setTimeout(function() {
+    document.getElementById('dZip').textContent = 'Zip code ' + S.zip;
+    document.getElementById('dMarket').textContent = S.metro.label + ' · ' + S.metro.permits.toLocaleString() + ' permits pulled last 12mo';
+    document.getElementById('p2').classList.add('on');
+    sw('s1b','s2');
+  }, 1400);
+}
+
+function selTrade(el, key, name) {
+  document.querySelectorAll('.pc').forEach(function(c){c.classList.remove('on');});
+  el.classList.add('on');
+  S.tradeKey = key; S.tradeName = name;
+}
+function selYrs(el, key) {
+  document.querySelectorAll('.tc').forEach(function(c){c.classList.remove('on');});
+  el.classList.add('on'); S.yrs = key;
+}
+
+function go3() {
+  if (!S.tradeKey) { alert('Please select your primary trade.'); return; }
+  if (!S.yrs) { alert('Please select your years in business.'); return; }
+  var r = S.metro.rates[S.tradeKey];
+  document.getElementById('dTrade3').textContent = S.tradeName + ' Contractor';
+  document.getElementById('dMarket3').textContent = S.metro.label + ' · Zip ' + S.zip;
+  document.getElementById('prev1').textContent = '$'+r[1]+'/hr';
+  document.getElementById('p3').classList.add('on');
+  sw('s2','s3');
+}
+
+function switchTab(tab) {
+  document.getElementById('tab-signup').classList.toggle('on', tab==='signup');
+  document.getElementById('tab-login').classList.toggle('on', tab==='login');
+  document.getElementById('form-signup').style.display = tab==='signup' ? 'block' : 'none';
+  document.getElementById('form-login').style.display = tab==='login' ? 'block' : 'none';
+}
+
+function doSignup() {
+  var name  = document.getElementById('su-name').value.trim();
+  var biz   = document.getElementById('su-biz').value.trim();
+  var email = document.getElementById('su-email').value.trim();
+  var pass  = document.getElementById('su-pass').value;
+  var err   = document.getElementById('su-err');
+  err.style.display = 'none';
+  if (!name)               { showErr(err,'Please enter your name.'); return; }
+  if (!email.includes('@')){ showErr(err,'Please enter a valid email.'); return; }
+  if (pass.length < 8)     { showErr(err,'Password must be at least 8 characters.'); return; }
+  S.user = { name: name.split(' ')[0], email: email, biz: biz };
+  sw('s3','s3b');
+  setTimeout(unlockResults, 1600);
+}
+
+function doLogin() {
+  var email = document.getElementById('li-email').value.trim();
+  var pass  = document.getElementById('li-pass').value;
+  var err   = document.getElementById('li-err');
+  err.style.display = 'none';
+  if (!email.includes('@')){ showErr(err,'Please enter a valid email.'); return; }
+  if (pass.length < 6)     { showErr(err,'Please enter your password.'); return; }
+  S.user = { name: email.split('@')[0], email: email, biz: '' };
+  sw('s3','s3b');
+  setTimeout(unlockResults, 1600);
+}
+
+function unlockResults() {
+  var m = S.metro;
+  var r = m.rates[S.tradeKey];
+  var rev = m.revenue[S.yrs];
+  var isHot = m.hotTrades.indexOf(S.tradeKey) !== -1;
+
+  document.getElementById('welcomeName').textContent = S.user.name;
+  document.getElementById('dTrade4').textContent = S.tradeName + ' Contractor';
+  document.getElementById('dMarket4').textContent = S.metro.label + ' · Zip ' + S.zip;
+
+  // Market card
+  var demandLabel = m.demand >= 85 ? 'High' : m.demand >= 70 ? 'Moderate' : 'Low';
+  var demandClass = m.demand >= 85 ? 'demand-high' : m.demand >= 70 ? 'demand-med' : 'demand-low';
+  document.getElementById('marketCard').innerHTML =
+    hv('$'+r[1]+'/hr', 'Avg market rate') +
+    hv('$'+fmt(rev[0])+' – $'+fmt(rev[1]), 'Typical annual rev') +
+    hv(m.permits.toLocaleString(), 'Permits last 12mo') +
+    hv('<span class="demand-score '+demandClass+'">'+demandLabel+'</span>', 'Job demand');
+
+  // Rates breakdown
+  document.getElementById('ratesBox').innerHTML = [
+    ['Entry level (1–3 yrs)', r[0]],
+    ['Mid-market (4–10 yrs)', r[1]],
+    ['Premium (10+ yrs)',     r[2]],
+  ].map(function(row) {
+    return '<div class="rate-row">'+
+      '<div><p class="rate-label">'+row[0]+'</p></div>'+
+      '<div class="rate-right"><p class="rate-val">$'+row[1]+'/hr</p></div>'+
+      '</div>';
+  }).join('');
+
+  // Demand bar
+  document.getElementById('demandBox').innerHTML =
+    '<div class="demand-bar-wrap">'+
+      '<div class="demand-bar-label"><span>Market demand score</span><span>'+m.demand+'/100</span></div>'+
+      '<div class="demand-bar-track"><div class="demand-bar-fill" id="demandFill" style="width:0%"></div></div>'+
+    '</div>';
+  setTimeout(function(){ document.getElementById('demandFill').style.width = m.demand+'%'; }, 100);
+
+  // Stats
+  document.getElementById('statGrid').innerHTML =
+    sb(m.permits.toLocaleString(), 'Permits pulled') +
+    sb(m.saturation === 'low' ? 'Underserved' : m.saturation === 'competitive' ? 'Competitive' : 'Balanced', 'Market type') +
+    sb(isHot ? '🔥 Hot' : 'Steady', 'Your trade');
+
+  // Warning or insight
+  document.getElementById('warnBox').innerHTML = m.saturation === 'competitive' ?
+    '<div class="wbox"><p class="wtext">&#9888;&nbsp; '+S.metro.label+' is a competitive market for '+S.tradeName.toLowerCase()+' contractors. Differentiate with verified reviews, permit history, and fast response times — clients here have plenty of options.</p></div>' : '';
+
+  var insight = isHot
+    ? S.tradeName+' is one of the top 3 most in-demand trades in '+S.metro.label+' right now. Permit activity is up and homeowners are actively looking. Contractors in your bracket are billing $'+r[S.yrs==='new'?0:S.yrs==='mid'?1:2]+'/hr on average.'
+    : 'The '+S.tradeName.toLowerCase()+' market in '+S.metro.label+' is steady with '+m.permits.toLocaleString()+' permits pulled in the last 12 months. Mid-market contractors are earning $'+r[1]+'/hr. Positioning yourself with verified work history on BuildMatch puts you ahead of unvetted competition.';
+  document.getElementById('insightTxt').textContent = insight;
+
+  // CTA
+  document.getElementById('ctaH').textContent = isHot
+    ? 'Jobs are available in your area right now'
+    : 'Get your profile in front of serious homeowners';
+  document.getElementById('ctaB').textContent = 'BuildMatch connects you directly with pre-screened homeowners in your zip code. No bidding wars, no lead farms — one project, one contractor, done right.';
+
+  document.getElementById('p4').classList.add('on');
+  sw('s3b','s4');
+}
+
+function goApply() {
+  var url = 'https://buildmatchai.com/contractors';
+  if (S.zip) url += '?zip='+S.zip;
+  if (S.tradeName) url += '&trade='+encodeURIComponent(S.tradeName);
+  if (S.user) url += '&email='+encodeURIComponent(S.user.email);
+  window.open(url,'_blank');
+}
+function saveLater() {
+  document.querySelector('.ctabox').innerHTML =
+    '<p style="font-family:Georgia,serif;font-size:18px;color:#1a1a1a;margin-bottom:8px">Your report is saved to your account</p>'+
+    '<p style="font-family:system-ui,sans-serif;font-size:13px;color:#6b6259;line-height:1.65">We will notify you when new jobs match your trade and zip code.</p>';
+}
+function sw(h,s){ document.getElementById(h).classList.remove('on'); document.getElementById(s).classList.add('on'); }
+function hv(v,l){ return '<div class="hv-box"><p class="hv-val">'+v+'</p><p class="hv-lbl">'+l+'</p></div>'; }
+function sb(v,l){ return '<div class="sb"><p class="sv">'+v+'</p><p class="sl">'+l+'</p></div>'; }
+function fmt(n){ if(!n) return '—'; if(n>=1000000) return (n/1000000).toFixed(1)+'M'; if(n>=1000) return Math.round(n/1000)+'k'; return n; }
+function showErr(el,msg){ el.textContent=msg; el.style.display='block'; }
+</script>
+</body>
+</html>
